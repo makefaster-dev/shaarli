@@ -11,7 +11,7 @@
 discovers them after the stylesheet arrives; preloading starts the downloads
 with the document and shortens the critical chain to the largest text paint.{/ignore}
 <link rel="preload" href="{$asset_path}/fonts/Roboto-Regular-latin.woff2#" as="font" type="font/woff2" crossorigin />
-<link type="text/css" rel="stylesheet" href="{$asset_path}/css/shaarli.min.css?v={$version_hash}#" />
+<style>{function="str_replace('url(../', 'url(' . $asset_path . '/', file_get_contents('tpl/default/css/shaarli.min.css'))"}</style>
 {if="strpos($formatter, 'markdown') !== false"}
   <link type="text/css" rel="stylesheet" href="{$asset_path}/css/markdown.min.css?v={$version_hash}#" />
 {/if}
