@@ -1,6 +1,44 @@
 $fa-font-path: '~fork-awesome/fonts';
 
-@import '~fork-awesome/scss/fork-awesome';
+// Import Fork Awesome without its font-face declaration (the "path" partial):
+// the icon font is declared below, split by unicode-range, so pages only
+// download the small subset containing the icons the UI actually uses. The
+// full font is fetched on demand when a page (e.g. plugin content) renders an
+// icon outside the subset.
+@import '~fork-awesome/scss/variables';
+@import '~fork-awesome/scss/mixins';
+@import '~fork-awesome/scss/functions';
+@import '~fork-awesome/scss/core';
+@import '~fork-awesome/scss/larger';
+@import '~fork-awesome/scss/fixed-width';
+@import '~fork-awesome/scss/list';
+@import '~fork-awesome/scss/bordered-pulled';
+@import '~fork-awesome/scss/animated';
+@import '~fork-awesome/scss/rotated-flipped';
+@import '~fork-awesome/scss/stacked';
+@import '~fork-awesome/scss/icons';
+@import '~fork-awesome/scss/screen-reader';
+
+@font-face {
+  font-family: '#{$fa-font-family}';
+  src:
+    url('#{$fa-font-path}/forkawesome-webfont.woff2?v=#{$fa-version}') format('woff2'),
+    url('#{$fa-font-path}/forkawesome-webfont.woff?v=#{$fa-version}') format('woff'),
+    url('#{$fa-font-path}/forkawesome-webfont.ttf?v=#{$fa-version}') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0020, U+F000-F001, U+F003-F006, U+F008-F00B, U+F00E, U+F010-F016, U+F018-F01E, U+F021-F02A, U+F02D-F03E, U+F040-F043, U+F045, U+F047-F04E, U+F050-F054, U+F056-F059, U+F05B-F05E, U+F062-F066, U+F068-F06E, U+F070-F074, U+F076, U+F078-F07E, U+F080-F08A, U+F08C, U+F090-F09D, U+F0A0-F0A7, U+F0AA-F0AB, U+F0AD-F0AE, U+F0B0-F0B2, U+F0C0, U+F0C2-F0CE, U+F0D0-F0DE, U+F0E0-F0EE, U+F0F0-F0FE, U+F100-F10E, U+F110, U+F112-F115, U+F118-F11E, U+F120-F12E, U+F130-F13E, U+F140-F14E, U+F150-F15E, U+F160-F16E, U+F170-F17E, U+F180-F18E, U+F190-F19E, U+F1A0-F1A6, U+F1A9-F1AE, U+F1B0-F1BE, U+F1C0-F1CE, U+F1D0-F1DE, U+F1E1-F1EE, U+F1F0-F1F7, U+F1F9-F1FE, U+F200-F20E, U+F210-F21A, U+F21C-F21E, U+F221-F22D, U+F230-F23E, U+F240-F248, U+F24A-F24E, U+F250-F25E, U+F260-F26E, U+F270-F27E, U+F280-F28E, U+F290-F29E, U+F2A0-F2AD, U+F2B0-F2BE, U+F2C0-F2CE, U+F2D0-F2D2, U+F2D4-F2DE, U+F2E0-F2F4, U+F2F6-F2F9, U+F2FC-F31F, U+F321-F35F;
+}
+
+@font-face {
+  font-family: '#{$fa-font-family}';
+  src: url('../fonts/forkawesome-subset.woff2?v=#{$fa-version}') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+F002, U+F007, U+F00C-F00D, U+F017, U+F02B-F02C, U+F044, U+F046, U+F055, U+F05A, U+F060-F061, U+F067, U+F075, U+F077, U+F08B, U+F08D-F08E, U+F09E, U+F0A8-F0A9, U+F0AC, U+F0C1, U+F111, U+F1E0, U+F1F8, U+F21B, U+F249, U+F2D3, U+F2F5;
+}
 @import '~purecss/build/pure.css';
 @import '~purecss/build/grids-responsive.css';
 @import '~pure-extras/css/pure-extras.css';
