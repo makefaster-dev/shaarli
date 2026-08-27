@@ -52,13 +52,46 @@ class ShaarliMiddleware
             $this->runUpdates();
             $this->checkOpenShaarli($request, $response, $next);
 
-            return $next($request, $response);
+            return $this->applyCacheHeaders($request, $next($request, $response));
         } catch (UnauthorizedException $e) {
             $returnUrl = urlencode($this->container->environment['REQUEST_URI']);
 
             return $response->withRedirect($this->container->basePath . '/login?returnurl=' . $returnUrl);
         }
         // Other exceptions are handled by ErrorController
+    }
+
+    /**
+     * Allow browsers to reuse public HTML pages for a short time instead of
+     * re-downloading them on every visit.
+     *
+     * Only successful GET responses rendered for anonymous visitors are
+     * concerned: their content only changes when someone else publishes a
+     * bookmark, so a short freshness window is safe. `Vary: Cookie` keys the
+     * cache on the session, so logging in (which regenerates the session ID)
+     * immediately bypasses any page cached before authentication.
+     */
+    protected function applyCacheHeaders(Request $request, Response $response): Response
+    {
+        if (
+            $request->getMethod() === 'GET'
+            && $response->getStatusCode() === 200
+            && !$this->container->loginManager->isLoggedIn()
+            && strpos($response->getHeaderLine('Content-Type') ?: 'text/html', 'text/html') !== false
+        ) {
+            // remove the blanket "never cache" headers sent during bootstrap:
+            // browsers treat a response "Pragma: no-cache" as "always revalidate"
+            if (!headers_sent()) {
+                header_remove('Pragma');
+                header_remove('Last-Modified');
+            }
+
+            return $response
+                ->withHeader('Cache-Control', 'private, max-age=60')
+                ->withHeader('Vary', 'Cookie');
+        }
+
+        return $response;
     }
 
     /**

@@ -1,8 +1,36 @@
 const path = require('path');
 const glob = require('glob');
+const zlib = require('zlib');
 
 // Minify JS
 const TerserPlugin = require('terser-webpack-plugin');
+
+// Emit precompressed .gz siblings for text assets so the web server can send
+// them as-is (e.g. nginx gzip_static) instead of compressing on every request
+// or serving uncompressed bytes. Uses Node's zlib, no extra dependency.
+class PrecompressPlugin {
+  apply(compiler) {
+    const { Compilation, sources } = compiler.webpack;
+    compiler.hooks.thisCompilation.tap('PrecompressPlugin', (compilation) => {
+      compilation.hooks.processAssets.tap(
+        { name: 'PrecompressPlugin', stage: Compilation.PROCESS_ASSETS_STAGE_ANALYSE },
+        (assets) => {
+          for (const [name, source] of Object.entries(assets)) {
+            if (!/\.(js|css|svg|eot|ttf)$/.test(name)) {
+              continue;
+            }
+            const buffer = source.buffer();
+            if (buffer.length < 1024) {
+              continue;
+            }
+            const gzipped = zlib.gzipSync(buffer, { level: zlib.constants.Z_BEST_COMPRESSION });
+            compilation.emitAsset(`${name}.gz`, new sources.RawSource(gzipped));
+          }
+        }
+      );
+    });
+  }
+}
 
 // This plugin extracts the CSS into its own file instead of tying it with the JS.
 // It prevents:
@@ -94,6 +122,7 @@ module.exports = [
     },
     plugins: [
       extractCss,
+      new PrecompressPlugin(),
     ],
   },
   {
@@ -157,6 +186,7 @@ module.exports = [
     },
     plugins: [
       extractCss,
+      new PrecompressPlugin(),
     ],
   },
 ];
